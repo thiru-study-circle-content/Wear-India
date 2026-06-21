@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Wear India</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇳</text></svg>">
+</head>
+<body>
+    <div class="announcement-bar">
+        <span class="ticker">✦ SUMMER SALE — FLAT 50% OFF ON FESTIVE WEAR &nbsp;&nbsp;&nbsp; ✦ FREE SHIPPING ON ORDERS ABOVE ₹999 &nbsp;&nbsp;&nbsp; ✦ NEW ARRIVALS EVERY WEEK &nbsp;&nbsp;&nbsp;</span>
+    </div>
+    <header class="navbar">
+        <a href="index.html" class="logo"><h1>Wear <span>India</span></h1></a>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for sarees, kurtas, lehengas...">
+        </div>
+        <button class="hamburger-btn" aria-label="Toggle navigation menu">☰</button>
+        <nav id="main-nav">
+            <ul>
+                <li><a href="men.html">Men</a></li>
+                <li><a href="women.html">Women</a></li>
+                <li><a href="kids.html">Kids</a></li>
+                <li><a href="footwear.html">Footwear</a></li>
+                <li><a href="accessories.html">Accessories</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            <a href="login.html" title="Login">👤</a>
+            <a href="cart.html" title="Cart">🛒</a>
+        </div>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <h2>Welcome Back</h2>
+            <p class="auth-subtitle">Sign in to your Wear India account</p>
+            <div class="social-auth">
+                <button type="button" class="social-auth-btn">🔵 Continue with Google</button>
+                <button type="button" class="social-auth-btn">📘 Continue with Facebook</button>
+            </div>
+            <div class="auth-divider">or sign in with email</div>
+            <form class="auth-form" id="login-form">
+                <label for="login-email">Email Address</label>
+                <input type="email" id="login-email" required placeholder="Enter your email">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required placeholder="Enter your password">
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+            <div class="auth-divider" style="margin-top: 1.5rem;">dev mode</div>
+            <button type="button" id="dev-admin-btn" class="btn-secondary" style="width: 100%; border-color: var(--pink-neon); color: var(--pink-neon); margin-top: 0.5rem;">Access Admin Panel (Bypass Auth)</button>
+            <p class="auth-link">Don't have an account? <a href="signup.html">Create one</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="#">About Us</a>
+            <a href="#">FAQ</a>
+            <a href="#">Shipping Policy</a>
+            <a href="#">Return Policy</a>
+        </div>
+        <p>&copy; 2026 Wear India. All rights reserved. Made with ❤️ in India 🇮🇳</p>
+    </footer>
+    <script type="module" src="script.js"></script>
+</body>
+</html>

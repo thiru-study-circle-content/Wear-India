@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Wear India</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇳</text></svg>">
+</head>
+<body style="display: none;">
+    <header class="navbar">
+        <a href="index.html" class="logo"><h1>Wear <span>India</span> Admin</h1></a>
+        <nav id="main-nav">
+            <ul>
+                <li><a href="index.html">View Store</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <h2 style="margin-bottom: 2rem;">Add New Product</h2>
+        
+        <form class="admin-form" id="add-product-form">
+            <div>
+                <label for="product-title">Product Title</label>
+                <input type="text" id="product-title" required placeholder="e.g. Elegant Silk Saree">
+            </div>
+            <div>
+                <label for="product-category">Category</label>
+                <select id="product-category" required>
+                    <option value="women">Women</option>
+                    <option value="men">Men</option>
+                    <option value="kids">Kids</option>
+                    <option value="footwear">Footwear</option>
+                    <option value="accessories">Accessories</option>
+                </select>
+            </div>
+            <div>
+                <label for="product-price">Selling Price (₹)</label>
+                <input type="number" id="product-price" required placeholder="e.g. 2499">
+            </div>
+            <div>
+                <label for="product-old-price">Old Price (₹)</label>
+                <input type="number" id="product-old-price" required placeholder="e.g. 4999">
+            </div>
+            <div class="full-width">
+                <label for="product-image">Image URL (Direct link or Google Drive link)</label>
+                <input type="text" id="product-image" required placeholder="https://...">
+            </div>
+            <div class="full-width">
+                <label for="product-description">Description (Optional)</label>
+                <textarea id="product-description" rows="3" placeholder="Enter product description..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary full-width" style="padding: 1rem;">Add Product</button>
+        </form>
+
+        <div class="admin-header">
+            <h2>Manage Products</h2>
+            <button id="reset-db-btn" class="btn-secondary" style="padding: 0.5rem 1.2rem;">Reset Database</button>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Title</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="admin-product-table-body"></tbody>
+        </table>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
