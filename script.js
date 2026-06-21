@@ -5,12 +5,13 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, si
 // 🔥 PASTE YOUR FIREBASE CONFIG HERE:
 // ==========================================
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAjOw1CuVs08352VPyASeLVjllLMeBfdcs",
+  authDomain: "wear-india.firebaseapp.com",
+  projectId: "wear-india",
+  storageBucket: "wear-india.firebasestorage.app",
+  messagingSenderId: "315146467669",
+  appId: "1:315146467669:web:65691b78ed8f92e18d97dc",
+  measurementId: "G-KFE2S8Z5H0"
 };
 
 const app = initializeApp(firebaseConfig);
