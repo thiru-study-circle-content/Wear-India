@@ -51,11 +51,22 @@
             <button id="proceed-checkout-btn" class="btn-primary" style="width: 100%;">Proceed to Checkout</button>
 
             <div id="checkout-form-container" style="display: none; margin-top: 1.5rem;">
-                <form id="checkout-form" style="display: flex; flex-direction: column; gap: 1rem;">
-                    <input type="text" id="cust-name" required placeholder="Full Name">
-                    <input type="tel" id="cust-phone" required placeholder="Phone Number">
-                    <textarea id="cust-address" required placeholder="Complete Delivery Address" rows="3"></textarea>
-                    <button type="submit" id="place-order-btn" class="btn-primary">Place Order (COD)</button>
+                <form id="checkout-form" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    <h3 style="font-size: 1.1rem; color: var(--cyan-neon); margin-bottom: 0.2rem; font-family: var(--font-body); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Delivery Address</h3>
+                    <input type="text" id="cust-name" required placeholder="Name">
+                    <input type="text" id="cust-father-name" required placeholder="Father Name (c/o)">
+                    <input type="text" id="cust-house" required placeholder="House Number, Flat/Building Name">
+                    <input type="text" id="cust-street" required placeholder="Street Name, Locality, Area">
+                    <input type="text" id="cust-landmark" required placeholder="Nearby Landmark">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                        <input type="text" id="cust-city" required placeholder="City / District Name">
+                        <input type="text" id="cust-state" required placeholder="State">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                        <input type="text" id="cust-pin" required placeholder="6-Digit PIN Code" pattern="[0-9]{6}" title="Six digit ZIP code">
+                        <input type="tel" id="cust-phone" required placeholder="Contact Number">
+                    </div>
+                    <button type="submit" id="place-order-btn" class="btn-primary" style="margin-top: 0.5rem; width: 100%;">Place Order (COD)</button>
                 </form>
             </div>
         </div>

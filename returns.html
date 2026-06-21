@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Returns & Refunds | Wear India</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇳</text></svg>">
+</head>
+<body>
+    <div class="announcement-bar">
+        <span class="ticker">✦ EASY 7-DAY HASSLE-FREE RETURNS &nbsp;&nbsp;&nbsp; ✦ 100% REFUND GUARANTEE &nbsp;&nbsp;&nbsp; ✦ 24/7 SUPPORT AVAILABLE &nbsp;&nbsp;&nbsp;</span>
+    </div>
+    <header class="navbar">
+        <a href="index.html" class="logo"><h1>Wear <span>India</span></h1></a>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for sarees, kurtas, lehengas...">
+        </div>
+        <button class="hamburger-btn" aria-label="Toggle navigation menu">☰</button>
+        <nav id="main-nav">
+            <ul>
+                <li><a href="men.html">Men</a></li>
+                <li><a href="women.html">Women</a></li>
+                <li><a href="kids.html">Kids</a></li>
+                <li><a href="footwear.html">Footwear</a></li>
+                <li><a href="accessories.html">Accessories</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            <a href="login.html" title="Login">👤</a>
+            <a href="cart.html" title="Cart">🛒</a>
+        </div>
+    </header>
+
+    <nav class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Returns</nav>
+
+    <main class="auth-container" style="min-height: 90vh;">
+        <div class="auth-card" style="max-width: 500px; padding: 2.5rem;">
+            <h2 style="font-size: 1.8rem; color: var(--pink-neon); text-shadow: var(--pink-glow); text-align: center; margin-bottom: 0.5rem;">Return Request</h2>
+            <p class="auth-subtitle" style="margin-bottom: 1.8rem;">Enter details below to submit your return and process your refund.</p>
+            
+            <form class="auth-form" id="return-form" style="gap: 0.8rem;">
+                <label for="return-order-id">Order ID</label>
+                <input type="text" id="return-order-id" required placeholder="e.g. 1729482910">
+
+                <label for="return-email">Customer Email</label>
+                <input type="email" id="return-email" required placeholder="name@domain.com">
+
+                <label for="return-product-title">Product Name (Saree / Item)</label>
+                <input type="text" id="return-product-title" required placeholder="e.g. Banarasi Silk Saree">
+
+                <label for="return-reason">Reason for Return</label>
+                <select id="return-reason" required style="padding: 0.85rem 1rem; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); background: rgba(255,255,255,0.03); color: var(--text-primary); font-size: 0.95rem; outline: none; cursor: pointer; transition: all var(--transition-fast);">
+                    <option value="" disabled selected style="background: #080816;">Select a reason</option>
+                    <option value="Defective / Damaged Item" style="background: #080816;">Defective / Damaged Item</option>
+                    <option value="Incorrect Size / Fit" style="background: #080816;">Incorrect Size / Fit</option>
+                    <option value="Product not as described" style="background: #080816;">Product not as described</option>
+                    <option value="Changed my mind" style="background: #080816;">Changed my mind</option>
+                </select>
+
+                <h3 style="font-size: 1.05rem; color: var(--cyan-neon); margin-top: 1rem; margin-bottom: 0.2rem; font-family: var(--font-body); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Refund Bank Details</h3>
+                
+                <label for="bank-name">Bank Name</label>
+                <input type="text" id="bank-name" required placeholder="e.g. State Bank of India">
+
+                <label for="bank-holder">Account Holder Name</label>
+                <input type="text" id="bank-holder" required placeholder="Full name as in passbook">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                    <div>
+                        <label for="bank-account">Account Number</label>
+                        <input type="text" id="bank-account" required placeholder="Account number">
+                    </div>
+                    <div>
+                        <label for="bank-ifsc">IFSC Code</label>
+                        <input type="text" id="bank-ifsc" required placeholder="e.g. SBIN0001234">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top: 1rem;">Submit Return Request</button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="#">About Us</a>
+            <a href="#">FAQ</a>
+            <a href="#">Shipping Policy</a>
+            <a href="#">Return Policy</a>
+        </div>
+        <p>&copy; 2026 Wear India. All rights reserved. Made with ❤️ in India 🇮🇳</p>
+    </footer>
+    <script type="module" src="script.js"></script>
+</body>
+</html>

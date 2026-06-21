@@ -1,8 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
 // ==========================================
-// 🔥 PASTE YOUR FIREBASE CONFIG HERE:
+// 🔥 FIREBASE CONFIG:
 // ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyAjOw1CuVs08352VPyASeLVjllLMeBfdcs",
@@ -15,12 +16,13 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 const auth = getAuth(app);
 
 document.addEventListener('DOMContentLoaded', async () => {
     // ==========================================
     // 🔥 PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE:
-    const GOOGLE_APPS_SCRIPT_URL = ""; 
+    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNq6f9LxtwuQ-cyTt4q-6NrsB1m5XHj1ascP03Kud99JQCxIQhXBBD0XZ1IjM506YA5w/exec"; 
     // ==========================================
 
     // ==========================================
@@ -521,22 +523,103 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (checkoutForm) {
+        // Populate saved address if available
+        const savedAddressStr = localStorage.getItem('wearIndiaSavedAddress');
+        if (savedAddressStr) {
+            try {
+                const addr = JSON.parse(savedAddressStr);
+                if (document.getElementById('cust-name')) document.getElementById('cust-name').value = addr.name || '';
+                if (document.getElementById('cust-father-name')) document.getElementById('cust-father-name').value = addr.fatherName || '';
+                if (document.getElementById('cust-house')) document.getElementById('cust-house').value = addr.house || '';
+                if (document.getElementById('cust-street')) document.getElementById('cust-street').value = addr.street || '';
+                if (document.getElementById('cust-landmark')) document.getElementById('cust-landmark').value = addr.landmark || '';
+                if (document.getElementById('cust-city')) document.getElementById('cust-city').value = addr.city || '';
+                if (document.getElementById('cust-state')) document.getElementById('cust-state').value = addr.state || '';
+                if (document.getElementById('cust-pin')) document.getElementById('cust-pin').value = addr.pin || '';
+                if (document.getElementById('cust-phone')) document.getElementById('cust-phone').value = addr.phone || '';
+            } catch(e) {
+                console.error("Failed to parse saved address", e);
+            }
+        }
+
         checkoutForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const orderData = {
+            const addressDetails = {
                 name: document.getElementById('cust-name').value,
-                phone: document.getElementById('cust-phone').value,
-                address: document.getElementById('cust-address').value,
-                items: cartItems,
-                total: cartItems.reduce((sum, item) => sum + item.price, 0)
+                fatherName: document.getElementById('cust-father-name').value,
+                house: document.getElementById('cust-house').value,
+                street: document.getElementById('cust-street').value,
+                landmark: document.getElementById('cust-landmark').value,
+                city: document.getElementById('cust-city').value,
+                state: document.getElementById('cust-state').value,
+                pin: document.getElementById('cust-pin').value,
+                phone: document.getElementById('cust-phone').value
             };
 
+            // Save address for future visits
+            localStorage.setItem('wearIndiaSavedAddress', JSON.stringify(addressDetails));
+
+            // Format address string
+            const formattedAddress = `
+Name: ${addressDetails.name}
+Father name (c/o): ${addressDetails.fatherName}
+House: ${addressDetails.house}
+Street: ${addressDetails.street}
+Landmark: ${addressDetails.landmark}
+City/District: ${addressDetails.city}
+State: ${addressDetails.state}
+PIN Code: ${addressDetails.pin}
+Contact: ${addressDetails.phone}
+`.trim();
+
+            const orderId = Date.now();
+            const orderDate = new Date().toLocaleDateString('en-IN');
+            const totalAmount = cartItems.reduce((sum, item) => sum + item.price, 0);
+
+            const orderData = {
+                id: orderId,
+                date: orderDate,
+                name: addressDetails.name,
+                fatherName: addressDetails.fatherName,
+                house: addressDetails.house,
+                street: addressDetails.street,
+                landmark: addressDetails.landmark,
+                city: addressDetails.city,
+                state: addressDetails.state,
+                pin: addressDetails.pin,
+                phone: addressDetails.phone,
+                address: formattedAddress,
+                items: cartItems,
+                total: totalAmount
+            };
+
+            // Always save locally in Order History so the profile page displays it
+            let orderHistory = JSON.parse(localStorage.getItem('wearIndiaOrders')) || [];
+            orderHistory.push(orderData);
+            localStorage.setItem('wearIndiaOrders', JSON.stringify(orderHistory));
+
+            // Send to Google Sheets if configured
             if (GOOGLE_APPS_SCRIPT_URL !== "") {
                 const placeOrderBtn = document.getElementById('place-order-btn');
+                const originalText = placeOrderBtn.innerText;
                 placeOrderBtn.innerText = "Processing...";
-                await fetch(GOOGLE_APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(orderData) });
-            } else {
-                // Saved locally
+                placeOrderBtn.disabled = true;
+
+                try {
+                    await fetch(GOOGLE_APPS_SCRIPT_URL, { 
+                        method: 'POST', 
+                        mode: 'no-cors', 
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(orderData) 
+                    });
+                } catch (err) {
+                    console.error("Failed to post order to Google Sheets:", err);
+                } finally {
+                    placeOrderBtn.innerText = originalText;
+                    placeOrderBtn.disabled = false;
+                }
             }
             
             showToast('🎉 Order placed successfully!');
@@ -643,15 +726,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ==========================================
     // FIREBASE AUTH
     // ==========================================
-    const authIcons = document.querySelectorAll('.header-actions a[title="Login"], .header-actions a[title="Logout"]');
+    const authIcons = document.querySelectorAll('.header-actions a[title="Login"], .header-actions a[title="Logout"], .header-actions a[title="Profile"]');
 
     function updateAuthUI(user) {
         const isLocalAdmin = localStorage.getItem('wearIndiaAdminLoggedIn') === 'true';
         authIcons.forEach(icon => {
             if (user || isLocalAdmin) {
-                icon.title = "Logout";
-                icon.href = "#";
-                icon.innerHTML = "🚪";
+                icon.title = "Profile";
+                icon.href = "profile.html";
+                icon.innerHTML = "👤";
             } else {
                 icon.title = "Login";
                 icon.href = "login.html";
@@ -663,18 +746,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     onAuthStateChanged(auth, (user) => {
         updateAuthUI(user);
         
+        const isLocalAdmin = localStorage.getItem('wearIndiaAdminLoggedIn') === 'true';
+
         // Admin Panel Protection
         const isAdminPage = window.location.pathname.includes('admin.html');
-        
-        // 🔥 REPLACE THIS with the email you used to sign up as the admin
-        const ADMIN_EMAIL = "admin@wearindia.com"; 
+        const ADMIN_EMAIL = "thirustudycircle97@gmail.com"; 
 
         if (isAdminPage) {
-            const isLocalAdmin = localStorage.getItem('wearIndiaAdminLoggedIn') === 'true';
             if (isLocalAdmin) {
                 document.body.style.display = 'block';
             } else if (!user) {
-                window.location.href = 'login.html';
+                window.location.href = 'admin-login.html';
             } else if (user.email !== ADMIN_EMAIL) {
                 alert("Access Denied: You do not have admin privileges.");
                 window.location.href = 'index.html';
@@ -682,53 +764,197 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.body.style.display = 'block';
             }
         }
-    });
 
-    // Handle Logout Click
-    document.addEventListener('click', async (e) => {
-        const logoutBtn = e.target.closest('a[title="Logout"]');
-        if (logoutBtn) {
-            e.preventDefault();
-            localStorage.removeItem('wearIndiaAdminLoggedIn');
-            try {
-                await signOut(auth);
-                showToast('👋 Logged out successfully!');
-                setTimeout(() => window.location.href = 'index.html', 1000);
-            } catch (error) {
-                showToast('👋 Logged out!');
-                setTimeout(() => window.location.href = 'index.html', 1000);
+        // Profile Page Protection & Render Trigger
+        const isProfilePage = window.location.pathname.includes('profile.html');
+        if (isProfilePage) {
+            if (!user && !isLocalAdmin) {
+                window.location.href = 'login.html';
+            } else {
+                document.body.style.display = 'block';
+                renderProfilePage(user, isLocalAdmin);
             }
         }
     });
 
-    // Dev Admin Bypass Click
-    const devAdminBtn = document.getElementById('dev-admin-btn');
-    if (devAdminBtn) {
-        devAdminBtn.addEventListener('click', () => {
-            localStorage.setItem('wearIndiaAdminLoggedIn', 'true');
-            showToast('🔑 Dev Admin Access Granted!');
-            setTimeout(() => window.location.href = 'admin.html', 1000);
+    function renderProfilePage(user, isLocalAdmin) {
+        // Name & Email displaying
+        const nameDisplay = document.getElementById('profile-name-display');
+        const emailDisplay = document.getElementById('profile-email-display');
+        
+        if (isLocalAdmin) {
+            if (nameDisplay) nameDisplay.innerText = "Administrator";
+            if (emailDisplay) emailDisplay.innerText = "thirustudycircle97@gmail.com";
+        } else if (user) {
+            if (nameDisplay) nameDisplay.innerText = user.displayName || "Valued Customer";
+            if (emailDisplay) emailDisplay.innerText = user.email;
+        }
+
+        // Saved Address displaying
+        const addressDisplay = document.getElementById('profile-address-display');
+        const savedAddressStr = localStorage.getItem('wearIndiaSavedAddress');
+        if (addressDisplay && savedAddressStr) {
+            try {
+                const addr = JSON.parse(savedAddressStr);
+                addressDisplay.innerHTML = `
+<strong>${addr.name}</strong> (c/o ${addr.fatherName})<br>
+${addr.house}, ${addr.street}<br>
+${addr.landmark ? `Landmark: ${addr.landmark}<br>` : ''}
+${addr.city}, ${addr.state} - ${addr.pin}<br>
+<strong>Contact:</strong> ${addr.phone}
+                `.trim();
+            } catch(e) {
+                console.error("Error parsing profile address", e);
+            }
+        }
+
+        // Bank Details loading and form submit
+        const bankNameInput = document.getElementById('prof-bank-name');
+        const bankHolderInput = document.getElementById('prof-bank-holder');
+        const bankAccountInput = document.getElementById('prof-bank-account');
+        const bankIfscInput = document.getElementById('prof-bank-ifsc');
+        
+        const savedBankStr = localStorage.getItem('wearIndiaCustomerBankDetails');
+        if (savedBankStr) {
+            try {
+                const bank = JSON.parse(savedBankStr);
+                if (bankNameInput) bankNameInput.value = bank.bankName || '';
+                if (bankHolderInput) bankHolderInput.value = bank.bankHolder || '';
+                if (bankAccountInput) bankAccountInput.value = bank.bankAccount || '';
+                if (bankIfscInput) bankIfscInput.value = bank.bankIfsc || '';
+            } catch(e) {
+                console.error("Error parsing bank details", e);
+            }
+        }
+
+        const bankForm = document.getElementById('profile-bank-form');
+        if (bankForm) {
+            bankForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const bankDetails = {
+                    bankName: bankNameInput.value,
+                    bankHolder: bankHolderInput.value,
+                    bankAccount: bankAccountInput.value,
+                    bankIfsc: bankIfscInput.value
+                };
+                localStorage.setItem('wearIndiaCustomerBankDetails', JSON.stringify(bankDetails));
+                showToast('🏦 Bank details saved successfully!');
+            });
+        }
+
+        // Order History rendering
+        const ordersListContainer = document.getElementById('profile-orders-list');
+        if (ordersListContainer) {
+            const orders = JSON.parse(localStorage.getItem('wearIndiaOrders')) || [];
+            if (orders.length === 0) {
+                ordersListContainer.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">You haven\'t placed any orders yet.</p>';
+                return;
+            }
+            ordersListContainer.innerHTML = orders.map(order => {
+                const itemTitles = order.items.map(item => item.title).join(', ');
+                return `
+                    <div class="order-history-card">
+                        <div class="order-meta">
+                            <h4>Order ID: #${order.id || Date.now()}</h4>
+                            <p>Date: ${order.date || new Date().toLocaleDateString('en-IN')}</p>
+                            <p style="margin-top: 0.5rem; color: var(--text-secondary);">Items: ${itemTitles}</p>
+                        </div>
+                        <div class="order-details-info">
+                            <div class="order-price">₹${order.total.toLocaleString('en-IN')}</div>
+                            <div class="order-status">Pending COD</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Logout Button Handler
+        const logoutBtn = document.getElementById('profile-logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async () => {
+                localStorage.removeItem('wearIndiaAdminLoggedIn');
+                try {
+                    await signOut(auth);
+                    showToast('👋 Logged out successfully!');
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                } catch(error) {
+                    showToast('👋 Logged out!');
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                }
+            });
+        }
+    }
+
+    // Admin Login Form
+    const adminLoginForm = document.getElementById('admin-login-form');
+    if (adminLoginForm) {
+        adminLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('admin-login-email').value;
+            const password = document.getElementById('admin-login-password').value;
+
+            if (email === "thirustudycircle97@gmail.com" && password === "Thiru@179292") {
+                localStorage.setItem('wearIndiaAdminLoggedIn', 'true');
+                showToast('🔑 Admin Logged in successfully!');
+                setTimeout(() => window.location.href = 'admin.html', 1500);
+            } else {
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    if (email === "thirustudycircle97@gmail.com") {
+                        showToast('✅ Logged in successfully!');
+                        setTimeout(() => window.location.href = 'admin.html', 1500);
+                    } else {
+                        showToast('❌ Access Denied: Not an Admin!');
+                    }
+                } catch (error) {
+                    showToast('❌ Login Failed: ' + error.message);
+                }
+            }
         });
     }
 
-    // Firebase Login Form
+    // Admin Dev Bypass Click
+    const adminDevBypassBtn = document.getElementById('admin-dev-bypass-btn');
+    if (adminDevBypassBtn) {
+        adminDevBypassBtn.addEventListener('click', () => {
+            const password = prompt("Enter Admin Password:");
+            if (password === "Thiru@179292") {
+                localStorage.setItem('wearIndiaAdminLoggedIn', 'true');
+                showToast('🔑 Dev Admin Access Granted!');
+                setTimeout(() => window.location.href = 'admin.html', 1000);
+            } else {
+                showToast('❌ Incorrect Admin Password!');
+            }
+        });
+    }
+
+    // Customer Login Form
     const loginForm = document.getElementById('login-form');
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
+            
+            // Allow logging in with admin credentials fallback to test client side
+            if (email === "thirustudycircle97@gmail.com" && password === "Thiru@179292") {
+                localStorage.setItem('wearIndiaAdminLoggedIn', 'true');
+                showToast('🔑 Admin Logged in successfully!');
+                setTimeout(() => window.location.href = 'admin.html', 1500);
+                return;
+            }
+
             try {
                 await signInWithEmailAndPassword(auth, email, password);
                 showToast('✅ Logged in successfully!');
-                setTimeout(() => window.location.href = 'index.html', 1500);
+                setTimeout(() => window.location.href = 'profile.html', 1500);
             } catch (error) {
                 showToast('❌ Login Failed: ' + error.message);
             }
         });
     }
 
-    // Firebase Signup Form
+    // Customer Signup Form
     const signupForm = document.getElementById('signup-form');
     if (signupForm) {
         signupForm.addEventListener('submit', async (e) => {
@@ -738,7 +964,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 await createUserWithEmailAndPassword(auth, email, password);
                 showToast('🎉 Account created successfully!');
-                setTimeout(() => window.location.href = 'index.html', 1500);
+                setTimeout(() => window.location.href = 'profile.html', 1500);
             } catch (error) {
                 showToast('❌ Signup Failed: ' + error.message);
             }
@@ -774,7 +1000,46 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
+        const returnsTableBody = document.getElementById('admin-returns-table-body');
+        function renderAdminReturnsTable() {
+            if (!returnsTableBody) return;
+            const returnsList = JSON.parse(localStorage.getItem('wearIndiaReturns')) || [];
+            if (returnsList.length === 0) {
+                returnsTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem 0;">No return requests found.</td></tr>';
+                return;
+            }
+            returnsTableBody.innerHTML = returnsList.map((ret, index) => `
+                <tr>
+                    <td>#${ret.orderId}</td>
+                    <td>${ret.email}</td>
+                    <td>${ret.productTitle}</td>
+                    <td>${ret.reason}</td>
+                    <td style="font-size: 0.8rem; line-height: 1.4;">
+                        <strong>Bank:</strong> ${ret.bankName}<br>
+                        <strong>Name:</strong> ${ret.bankHolder}<br>
+                        <strong>Acc No:</strong> ${ret.bankAccount}<br>
+                        <strong>IFSC:</strong> ${ret.bankIfsc}
+                    </td>
+                    <td><button class="process-return-btn" data-index="${index}" style="color: var(--cyan-neon); font-weight: bold; background: none; border: 1px solid var(--cyan-neon); padding: 0.4rem 0.8rem; border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition-fast);">Process</button></td>
+                </tr>
+            `).join('');
+
+            document.querySelectorAll('.process-return-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    if (confirm("Are you sure you want to mark this return as processed?")) {
+                        const currentReturns = JSON.parse(localStorage.getItem('wearIndiaReturns')) || [];
+                        currentReturns.splice(index, 1);
+                        localStorage.setItem('wearIndiaReturns', JSON.stringify(currentReturns));
+                        renderAdminReturnsTable();
+                        showToast('✅ Return request processed!');
+                    }
+                });
+            });
+        }
+
         renderAdminTable();
+        renderAdminReturnsTable();
 
         adminForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -820,6 +1085,54 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
         }
+    }
+
+    // ==========================================
+    // RETURNS & REFUNDS FORM SUBMIT
+    // ==========================================
+    const returnForm = document.getElementById('return-form');
+    if (returnForm) {
+        // Pre-populate bank details if saved in profile
+        const savedBankStr = localStorage.getItem('wearIndiaCustomerBankDetails');
+        if (savedBankStr) {
+            try {
+                const bank = JSON.parse(savedBankStr);
+                if (document.getElementById('bank-name')) document.getElementById('bank-name').value = bank.bankName || '';
+                if (document.getElementById('bank-holder')) document.getElementById('bank-holder').value = bank.bankHolder || '';
+                if (document.getElementById('bank-account')) document.getElementById('bank-account').value = bank.bankAccount || '';
+                if (document.getElementById('bank-ifsc')) document.getElementById('bank-ifsc').value = bank.bankIfsc || '';
+            } catch(e) {
+                console.error("Failed to parse saved bank details for return form", e);
+            }
+        }
+
+        // Pre-populate email from active user session if available
+        if (auth.currentUser && document.getElementById('return-email')) {
+            document.getElementById('return-email').value = auth.currentUser.email || '';
+        }
+
+        returnForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const returnData = {
+                orderId: document.getElementById('return-order-id').value,
+                email: document.getElementById('return-email').value,
+                productTitle: document.getElementById('return-product-title').value,
+                reason: document.getElementById('return-reason').value,
+                bankName: document.getElementById('bank-name').value,
+                bankHolder: document.getElementById('bank-holder').value,
+                bankAccount: document.getElementById('bank-account').value,
+                bankIfsc: document.getElementById('bank-ifsc').value,
+                date: new Date().toLocaleDateString('en-IN')
+            };
+
+            let returnsList = JSON.parse(localStorage.getItem('wearIndiaReturns')) || [];
+            returnsList.push(returnData);
+            localStorage.setItem('wearIndiaReturns', JSON.stringify(returnsList));
+
+            showToast('🎉 Return request submitted successfully!');
+            returnForm.reset();
+            setTimeout(() => window.location.href = 'profile.html', 1500);
+        });
     }
 
     // ==========================================

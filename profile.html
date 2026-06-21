@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Wear India</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇳</text></svg>">
+    <style>
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2.5rem;
+            max-width: var(--container-max);
+            margin: 3rem auto;
+            padding: 0 2rem;
+            min-height: 70vh;
+        }
+        .profile-sidebar {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            height: fit-content;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.1);
+            border: 2px solid rgba(0, 240, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--cyan-neon);
+            text-shadow: var(--cyan-glow);
+            margin: 0 auto 1.5rem;
+        }
+        .profile-sidebar h3 {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+        .profile-sidebar p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-bottom: 2rem;
+        }
+        .profile-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .profile-menu a, .profile-menu button {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .profile-menu a:hover, .profile-menu button:hover {
+            background: rgba(0, 240, 255, 0.05);
+            border-color: var(--cyan-neon);
+            color: var(--cyan-neon);
+        }
+        .profile-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .profile-card-section {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+        }
+        .profile-card-section h2 {
+            font-size: 1.4rem;
+            color: var(--cyan-neon);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+        .address-display {
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            background: rgba(255,255,255,0.02);
+            padding: 1.5rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .order-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .order-history-card {
+            border: 1px solid var(--border-color);
+            background: rgba(255,255,255,0.02);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: all var(--transition-fast);
+        }
+        .order-history-card:hover {
+            border-color: var(--purple-neon);
+            box-shadow: var(--purple-glow);
+        }
+        .order-meta h4 {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+        }
+        .order-meta p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .order-details-info {
+            text-align: right;
+        }
+        .order-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--cyan-neon);
+            margin-bottom: 0.3rem;
+        }
+        .order-status {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #27AE60;
+            background: rgba(39, 174, 96, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
+            width: fit-content;
+            margin-left: auto;
+        }
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="announcement-bar">
+        <span class="ticker">✦ CELEBRATING ELEGANCE &nbsp;&nbsp;&nbsp; ✦ FAST SHIPPING PAN-INDIA &nbsp;&nbsp;&nbsp; ✦ EXCLUSIVE ETHNIC COLLECTIONS &nbsp;&nbsp;&nbsp;</span>
+    </div>
+    <header class="navbar">
+        <a href="index.html" class="logo"><h1>Wear <span>India</span></h1></a>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for sarees, kurtas, lehengas...">
+        </div>
+        <button class="hamburger-btn" aria-label="Toggle navigation menu">☰</button>
+        <nav id="main-nav">
+            <ul>
+                <li><a href="men.html">Men</a></li>
+                <li><a href="women.html">Women</a></li>
+                <li><a href="kids.html">Kids</a></li>
+                <li><a href="footwear.html">Footwear</a></li>
+                <li><a href="accessories.html">Accessories</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            <a href="profile.html" title="Profile">👤</a>
+            <a href="cart.html" title="Cart">🛒</a>
+        </div>
+    </header>
+
+    <nav class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Profile</nav>
+
+    <main class="profile-grid">
+        <aside class="profile-sidebar">
+            <div class="profile-avatar">👤</div>
+            <h3 id="profile-name-display">Customer Name</h3>
+            <p id="profile-email-display">customer@email.com</p>
+            <div class="profile-menu">
+                <a href="#orders-section">📦 Order History</a>
+                <a href="#address-section">🏠 Delivery Address</a>
+                <a href="#bank-section">🏦 Refund Bank Details</a>
+                <a href="returns.html" style="color: var(--pink-neon); border-color: rgba(255, 0, 229, 0.2);">🔄 Return Product</a>
+                <button type="button" id="profile-logout-btn" style="color: #E74C3C; border-color: rgba(231, 76, 60, 0.2); margin-top: 1rem;">🚪 Sign Out</button>
+            </div>
+        </aside>
+
+        <section class="profile-content">
+            <!-- Saved Address -->
+            <div class="profile-card-section" id="address-section">
+                <h2>Saved Delivery Address</h2>
+                <div class="address-display" id="profile-address-display">No saved address found. Go to cart and place an order to save your address details.</div>
+            </div>
+
+            <!-- Refund Bank Details -->
+            <div class="profile-card-section" id="bank-section">
+                <h2>Refund Bank Details</h2>
+                <form class="auth-form" id="profile-bank-form" style="gap: 0.8rem;">
+                    <label for="prof-bank-name">Bank Name</label>
+                    <input type="text" id="prof-bank-name" required placeholder="e.g. State Bank of India">
+
+                    <label for="prof-bank-holder">Account Holder Name</label>
+                    <input type="text" id="prof-bank-holder" required placeholder="Name on account">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                        <div>
+                            <label for="prof-bank-account">Account Number</label>
+                            <input type="text" id="prof-bank-account" required placeholder="Account number">
+                        </div>
+                        <div>
+                            <label for="prof-bank-ifsc">IFSC Code</label>
+                            <input type="text" id="prof-bank-ifsc" required placeholder="e.g. SBIN0001234">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top: 1rem; width: fit-content; padding: 0.7rem 2rem;">Save Bank Details</button>
+                </form>
+            </div>
+
+            <!-- Order History -->
+            <div class="profile-card-section" id="orders-section">
+                <h2>Order History</h2>
+                <div class="order-history-list" id="profile-orders-list">
+                    <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">You haven't placed any orders yet.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="#">About Us</a>
+            <a href="#">FAQ</a>
+            <a href="#">Shipping Policy</a>
+            <a href="#">Return Policy</a>
+        </div>
+        <p>&copy; 2026 Wear India. All rights reserved. Made with ❤️ in India 🇮🇳</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Wear India</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇳</text></svg>">
+</head>
+<body>
+    <div class="announcement-bar">
+        <span class="ticker">✦ SECURED ADMINISTRATIVE GATEWAY &nbsp;&nbsp;&nbsp; ✦ AUTHORIZED ACCESS ONLY &nbsp;&nbsp;&nbsp;</span>
+    </div>
+    <header class="navbar">
+        <a href="index.html" class="logo"><h1>Wear <span>India</span></h1></a>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for products...">
+        </div>
+        <button class="hamburger-btn" aria-label="Toggle navigation menu">☰</button>
+        <nav id="main-nav">
+            <ul>
+                <li><a href="men.html">Men</a></li>
+                <li><a href="women.html">Women</a></li>
+                <li><a href="kids.html">Kids</a></li>
+                <li><a href="footwear.html">Footwear</a></li>
+                <li><a href="accessories.html">Accessories</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            <a href="login.html" title="Login">👤</a>
+            <a href="cart.html" title="Cart">🛒</a>
+        </div>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card" style="max-width: 440px;">
+            <h2 style="font-size: 1.8rem; color: var(--cyan-neon); text-shadow: var(--cyan-glow); text-align: center; margin-bottom: 0.5rem;">Admin Gateway</h2>
+            <p class="auth-subtitle">Sign in with administrator privileges</p>
+            
+            <form class="auth-form" id="admin-login-form">
+                <label for="admin-login-email">Admin Email</label>
+                <input type="email" id="admin-login-email" required placeholder="admin@wearindia.com">
+                
+                <label for="admin-login-password">Password</label>
+                <input type="password" id="admin-login-password" required placeholder="••••••••">
+                
+                <button type="submit" class="btn-primary">Sign In as Admin</button>
+            </form>
+            
+            <div class="auth-divider" style="margin-top: 1.5rem;">dev options</div>
+            <button type="button" id="admin-dev-bypass-btn" class="btn-secondary" style="width: 100%; border-color: var(--pink-neon); color: var(--pink-neon); margin-top: 0.5rem;">Access Admin Panel (Bypass Auth)</button>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="#">About Us</a>
+            <a href="#">FAQ</a>
+            <a href="#">Shipping Policy</a>
+            <a href="#">Return Policy</a>
+        </div>
+        <p>&copy; 2026 Wear India. All rights reserved. Made with ❤️ in India 🇮🇳</p>
+    </footer>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
